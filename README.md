@@ -1,84 +1,148 @@
-# 📚 BookNest — MERN E-Commerce Book Application
+# 📚 BookNest – MERN Stack E-Commerce Bookstore
 
-**BookNest** is a full-stack e-commerce web application for buying and browsing books built using the **MERN stack (MongoDB, Express.js, React.js, Node.js)**.
+**BookNest** is a Full-Stack E-Commerce web application that provides a modern online bookstore experience. Users can browse books, explore categories, search for books, manage their shopping cart, and proceed through the checkout flow.
 
-The goal of this project is to provide a modern, responsive, and dynamic bookstore experience — with user authentication, book listings, cart functionality, and more.
+Built using the **MERN stack**, BookNest features role-based access, JWT authentication, RESTful APIs, and a responsive React frontend.
 
+## 🌐 Live Demo
 
-## 🚀 Features
+https://book-nest-green.vercel.app/
+
+## ✨ Features
 
 ### 👤 User Features
-- 📌 User Registration & Login (JWT Authentication)
-- 📚 Browse Books by Categories
-- 🔍 Search & Filter Books
-- 🛒 Add to Cart & Checkout Flow
-- 🔐 Protected User Routes
+- User registration and login with JWT authentication.
+- Browse books by categories.
+- Search and filter books.
+- Add and remove books from the shopping cart.
+- Checkout flow.
+- Protected user routes.
 
 ### 🛠️ Admin Features
-- ➕ Add New Books
-- ✏️ Edit / Update Book Details
-- ❌ Delete Books
-- 👥 Manage Users
-- 📦 Manage Orders
-- 🔐 Protected Admin Routes
+- Add new books.
+- Edit and update book details.
+- Delete books.
+- Manage users.
+- Manage orders.
+- Protected admin routes.
 
 ### ⚙️ System Features
-- 📦 RESTful APIs
-- 📁 Clean Frontend & Backend Architecture
-- 🌐 Deployed on Render
-- 🔒 Secure Environment Variables
+- RESTful API architecture.
+- Role-based access control.
+- Secure authentication using JWT.
+- MongoDB database integration.
+- Responsive user interface.
+- Environment-based configuration.
+- Website traffic and visitor analytics using Vercel Web Analytics.
 
+## 🧰 Tech Stack
 
-## 🧱 Tech Stack
+| Category | Technologies |
+|---|---|
+| Frontend | React.js, JavaScript, React Router, Axios |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JSON Web Token (JWT) |
+| Deployment | Vercel (Frontend), Render (Backend) |
+| Analytics | Vercel Web Analytics |
+| Version Control | Git, GitHub |
 
-**Frontend**
-- React
-- React Router
-- Axios
+## 🏗️ Application Architecture
 
-**Backend**
-- Node.js
-- Express.js
+BookNest follows a client-server architecture.
 
-**Database**
-- MongoDB Atlas
-- Mongoose ODM
+- **Frontend:** React application deployed on Vercel.
+- **Backend:** Express.js REST API deployed on Render.
+- **Database:** MongoDB Atlas for persistent data storage.
+- **Analytics:** Vercel Web Analytics for tracking website traffic and page views.
 
+The React frontend communicates with the backend through REST APIs using Axios.
 
-🚀 **Deployed on Render**
+## 🚀 Getting Started
 
-- 🔗 **Live Website:**  
-  https://e-commerce-frontend-w1bh.onrender.com
+Follow these steps to run BookNest locally.
 
-## 🛠 Installation & Setup
+### 1. Clone the Repository
 
-1️⃣ Clone the repo
-git clone https://github.com/Shivraj2615/E-Commerce.git
-cd E-Commerce
+```bash
+git clone https://github.com/Shivraj2615/BookNest.git
+cd BookNest
+```
 
-2️⃣ Setup Backend
+### 2. Setup Backend
+
+```bash
 cd backend
 npm install
+```
 
-Create a .env file:
+Create a `.env` file inside the backend directory:
+
+```env
 PORT=5000
-MONGO_URI=<Your MongoDB connection string>
-JWT_SECRET=<your_jwt_secret>
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+```
 
-Start the backend:
-nodemon server.js
+Start the backend server:
 
+```bash
+npm run dev
+```
 
-3️⃣ Setup Frontend
-cd ../frontend
+Use the appropriate start command configured in your backend's `package.json` if `npm run dev` is unavailable.
+
+### 3. Setup Frontend
+
+Open another terminal:
+
+```bash
+cd frontend
 npm install
+```
 
-Create a .env file:
+Create a `.env` file inside the frontend directory:
+
+```env
 VITE_API_URL=http://localhost:5000
+```
 
 Start the frontend:
-npm start
 
-👨‍💻 Author
-Shivraj Jagdale
-GitHub: https://github.com/Shivraj2615
+```bash
+npm run dev
+```
+
+The application should now be accessible at the local development URL displayed by Vite.
+
+## 📊 Analytics
+
+BookNest integrates **Vercel Web Analytics** to monitor website usage.
+
+The integration helps track:
+- Website visitors.
+- Page views.
+- Traffic trends.
+- Popular pages.
+
+Analytics are available through the Vercel project dashboard.
+
+## 🚢 Deployment
+
+| Component | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Database | MongoDB Atlas |
+
+
+## 👨‍💻 Author
+
+**Shivraj Jagdale**
+
+- GitHub: [Shivraj2615](https://github.com/Shivraj2615)
+- Project Repository: [BookNest](https://github.com/Shivraj2615/BookNest)
+
+---
+
+⭐ If you find this project interesting, consider giving it a star!
