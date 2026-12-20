@@ -9,18 +9,25 @@ export function OrderProvider({ children }) {
   const { user } = useContext(AuthContext);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [cancellingOrderId, setCancellingOrderId] = useState(null);
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
 
   //Single function that can fetch both user and admin orders
-  async function fetchMyOrders(apiPath) {
+  async function fetchMyOrders(apiPath, { silent = false } = {}) {
     try {
-      setLoading(true);
+      if (!silent) {
+        setLoading(true);
+      }
       const res = await api.get(apiPath);
       setOrders(res.data.orders);
     } catch (error) {
       console.error(error);
       toast.error("Failed to fetch orders");
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }
 
@@ -40,45 +47,47 @@ export function OrderProvider({ children }) {
   // Place Order
   const addOrder = async () => {
     try {
-      setLoading(true);
+      setPlacingOrder(true);
       await api.post("/orders");
       toast.success("Order placed successfully");
-      await fetchMyOrders("/orders/user");
+      await fetchMyOrders("/orders/user", { silent: true });
+      return true;
     } catch (error) {
       console.error(error);
       toast.error("Failed to place order");
+      return false;
     } finally {
-      setLoading(false);
+      setPlacingOrder(false);
     }
   };
 
   // Cancel Order
   const cancelOrder = async (orderId) => {
     try {
-      setLoading(true);
+      setCancellingOrderId(orderId);
       await api.put(`/orders/${orderId}`);
       toast.success("Order cancelled successfully");
-      await fetchMyOrders("/orders/user");
+      await fetchMyOrders("/orders/user", { silent: true });
     } catch (error) {
       console.error(error);
       toast.error("Failed to cancel order");
     } finally {
-      setLoading(false);
+      setCancellingOrderId(null);
     }
   };
 
   // Update Order(admin)
   const updateOrder = async (orderId, status) => {
     try {
-      setLoading(true);
+      setUpdatingOrderId(orderId);
       await api.put(`/orders/${orderId}/status`, { status });
       toast.success("Order updated successfully");
-      await fetchMyOrders("/orders");
+      await fetchMyOrders("/orders", { silent: true });
     } catch (error) {
       console.error(error);
       toast.error("Failed to update order");
     } finally {
-      setLoading(false);
+      setUpdatingOrderId(null);
     }
   };
 
@@ -87,6 +96,9 @@ export function OrderProvider({ children }) {
       value={{
         orders,
         loading,
+        placingOrder,
+        cancellingOrderId,
+        updatingOrderId,
         fetchMyOrders,
         addOrder,
         cancelOrder,

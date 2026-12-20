@@ -2,12 +2,14 @@ import { useState } from "react";
 import api from "../../services/api";
 import "./ReviewSection.css";
 import { toast } from "react-toastify";
+import ButtonLoader from "../common/ButtonLoader";
 
 export default function ReviewSection({ book, setBook, onProtectedAction }) {
   const [reviewData, setReviewData] = useState({
     rating: 0,
     comment: "",
   });
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -16,6 +18,7 @@ export default function ReviewSection({ book, setBook, onProtectedAction }) {
       if (!reviewData.comment || reviewData.rating === 0) return;
 
       try {
+        setSubmitting(true);
         const res = await api.post(`/reviews/${book._id}`, reviewData);
         setBook(res.data);
         setReviewData({ rating: 0, comment: "" });
@@ -23,6 +26,8 @@ export default function ReviewSection({ book, setBook, onProtectedAction }) {
       } catch (error) {
         console.error(error);
         toast.error("Failed to add review");
+      } finally {
+        setSubmitting(false);
       }
     });
   };
@@ -56,7 +61,9 @@ export default function ReviewSection({ book, setBook, onProtectedAction }) {
           }
         />
 
-        <button type="submit">Add Review</button>
+        <button type="submit" disabled={submitting}>
+          {submitting ? <ButtonLoader text="Submitting..." /> : "Add Review"}
+        </button>
       </form>
 
       {/* Reviews List */}

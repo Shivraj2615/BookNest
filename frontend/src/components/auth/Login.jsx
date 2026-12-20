@@ -1,13 +1,14 @@
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
+import ButtonLoader from "../common/ButtonLoader";
 
 import "../auth/Auth.css";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { login, loading } = useContext(AuthContext);
+  const { login, authSubmitting } = useContext(AuthContext);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -49,8 +50,12 @@ export default function Login() {
             required
           />
 
-          <button className="auth-button" type="submit" disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
+          <button
+            className="auth-button"
+            type="submit"
+            disabled={authSubmitting}
+          >
+            {authSubmitting ? <ButtonLoader text="Logging in..." /> : "Login"}
           </button>
         </form>
       </div>

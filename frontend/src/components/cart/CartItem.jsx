@@ -1,10 +1,17 @@
 import { useContext } from "react";
 import { Link } from "react-router-dom";
 import { CartContext } from "../../context/CartContext";
+import Spinner from "../common/Spinner";
+import ButtonLoader from "../common/ButtonLoader";
 import "./CartItem.css";
 
 export default function CartItem({ item }) {
-  const { updateCartItem, removeCartItem } = useContext(CartContext);
+  const { updateCartItem, removeCartItem, updatingItemId, removingItemId } =
+    useContext(CartContext);
+
+  const isUpdating = updatingItemId === item.book._id;
+  const isRemoving = removingItemId === item.book._id;
+  const isBusy = isUpdating || isRemoving;
 
   const handleIncrease = () => {
     updateCartItem(item.book._id, item.quantity + 1);
@@ -43,25 +50,36 @@ export default function CartItem({ item }) {
           <button
             className="qty-btn"
             onClick={handleDecrease}
-            disabled={item.quantity <= 1}
+            disabled={item.quantity <= 1 || isBusy}
             aria-label="Decrease quantity"
           >
             −
           </button>
 
-          <span className="qty">{item.quantity}</span>
+          <span className="qty">
+            {isUpdating ? (
+              <Spinner size="sm" variant="primary" label="Updating quantity" />
+            ) : (
+              item.quantity
+            )}
+          </span>
 
           <button
             className="qty-btn"
             onClick={handleIncrease}
+            disabled={isBusy}
             aria-label="Increase quantity"
           >
             +
           </button>
         </div>
 
-        <button className="remove-btn" onClick={handleRemove}>
-          Remove
+        <button
+          className="remove-btn"
+          onClick={handleRemove}
+          disabled={isBusy}
+        >
+          {isRemoving ? <ButtonLoader text="Removing..." /> : "Remove"}
         </button>
       </div>
     </div>

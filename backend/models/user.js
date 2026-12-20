@@ -27,6 +27,18 @@ const userSchema = new mongoose.Schema(
       default: "user",
     },
 
+    phone: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    address: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     cart: [
       {
         book: {

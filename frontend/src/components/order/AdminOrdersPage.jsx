@@ -1,12 +1,20 @@
 import { useContext } from "react";
 import "./AdminOrdersPage.css";
 import { OrderContext } from "../../context/OrderContext";
+import SkeletonLoader from "../common/SkeletonLoader";
+import Spinner from "../common/Spinner";
 
 export default function AdminOrdersPage() {
-  const { orders, loading, updateOrder } = useContext(OrderContext);
+  const { orders, loading, updatingOrderId, updateOrder } =
+    useContext(OrderContext);
 
   if (loading) {
-    return <h3 className="loading">Loading...</h3>;
+    return (
+      <div className="admin-orders-container">
+        <h3 className="page-title">Admin Orders</h3>
+        <SkeletonLoader variant="table" count={5} columns={7} />
+      </div>
+    );
   }
 
   if (!orders || orders.length === 0) {
@@ -75,20 +83,30 @@ export default function AdminOrdersPage() {
                 </td>
 
                 <td data-label="Action" className="order-action">
-                  <select
-                    className="status-select"
-                    value={order.orderStatus}
-                    disabled={
-                      order.orderStatus === "delivered" ||
-                      order.orderStatus === "cancelled"
-                    }
-                    onChange={(e) => updateOrder(order._id, e.target.value)}
-                  >
-                    <option value="placed">placed</option>
-                    <option value="shipped">shipped</option>
-                    <option value="delivered">delivered</option>
-                    <option value="cancelled">cancelled</option>
-                  </select>
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                    <select
+                      className="status-select"
+                      value={order.orderStatus}
+                      disabled={
+                        updatingOrderId === order._id ||
+                        order.orderStatus === "delivered" ||
+                        order.orderStatus === "cancelled"
+                      }
+                      onChange={(e) => updateOrder(order._id, e.target.value)}
+                    >
+                      <option value="placed">placed</option>
+                      <option value="shipped">shipped</option>
+                      <option value="delivered">delivered</option>
+                      <option value="cancelled">cancelled</option>
+                    </select>
+                    {updatingOrderId === order._id && (
+                      <Spinner
+                        size="sm"
+                        variant="primary"
+                        label="Updating order status"
+                      />
+                    )}
+                  </div>
                 </td>
 
                 <td data-label="Created At" className="order-created">

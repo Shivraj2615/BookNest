@@ -4,16 +4,10 @@ const authController = require("../controllers/auth.js");
 const { isLoggedIn } = require("../middleware/auth");
 const wrapAsync = require("../utils/wrapAsync.js");
 
-//GET LOGGED-IN USER
-router.get(
-  "/auth/me",
-  isLoggedIn,
-  wrapAsync((req, res) => {
-    res.status(200).json({
-      user: req.user,
-    });
-  })
-);
+//GET & UPDATE LOGGED-IN USER
+router.get("/auth/me", isLoggedIn, wrapAsync(authController.getMe));
+
+router.put("/auth/me", isLoggedIn, wrapAsync(authController.updateMe));
 
 router.post("/register", wrapAsync(authController.register));
 

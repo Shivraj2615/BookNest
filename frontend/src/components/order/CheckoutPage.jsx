@@ -2,11 +2,13 @@ import { useContext, useState } from "react";
 import { CartContext } from "../../context/CartContext";
 import { OrderContext } from "../../context/OrderContext";
 import { useNavigate } from "react-router-dom";
+import ButtonLoader from "../common/ButtonLoader";
+import SkeletonLoader from "../common/SkeletonLoader";
 import "./CheckoutPage.css";
 
 export default function CheckoutPage() {
-  const { cart } = useContext(CartContext);
-  const { addOrder } = useContext(OrderContext);
+  const { cart, loading: cartLoading } = useContext(CartContext);
+  const { addOrder, placingOrder } = useContext(OrderContext);
   const navigate = useNavigate();
 
   // Shipping address state
@@ -30,7 +32,7 @@ export default function CheckoutPage() {
     0
   );
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     for (let key in address) {
       if (!address[key]) {
         alert("Please fill all address fields");
@@ -43,10 +45,15 @@ export default function CheckoutPage() {
       return;
     }
 
-    addOrder();
-
-    navigate("/orders");
+    const success = await addOrder();
+    if (success) {
+      navigate("/orders");
+    }
   };
+
+  if (cartLoading) {
+    return <SkeletonLoader variant="cart" count={2} />;
+  }
 
   if (!cart || cart.length === 0)
     return <h3>Your cart is empty. Add items before checkout.</h3>;
@@ -160,8 +167,16 @@ export default function CheckoutPage() {
       </div>
 
       {/* Confirm Button */}
-      <button className="confirm-btn" onClick={handleConfirm}>
-        Confirm Order
+      <button
+        className="confirm-btn"
+        onClick={handleConfirm}
+        disabled={placingOrder}
+      >
+        {placingOrder ? (
+          <ButtonLoader text="Placing order..." />
+        ) : (
+          "Confirm Order"
+        )}
       </button>
     </div>
   );

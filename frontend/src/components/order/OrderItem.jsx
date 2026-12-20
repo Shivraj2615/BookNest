@@ -1,11 +1,13 @@
 import { useContext } from "react";
 import { OrderContext } from "../../context/OrderContext";
+import ButtonLoader from "../common/ButtonLoader";
 import "./OrderItem.css";
 
 export default function OrderItem({ order }) {
-  const { cancelOrder } = useContext(OrderContext);
+  const { cancelOrder, cancellingOrderId } = useContext(OrderContext);
 
   const canCancel = order.orderStatus === "placed";
+  const isCancelling = cancellingOrderId === order._id;
 
   const date = new Date(order.createdAt);
 
@@ -69,8 +71,16 @@ export default function OrderItem({ order }) {
 
       {/* Cancel */}
       {canCancel && (
-        <button className="cancel-btn" onClick={() => cancelOrder(order._id)}>
-          Cancel Order
+        <button
+          className="cancel-btn"
+          onClick={() => cancelOrder(order._id)}
+          disabled={isCancelling}
+        >
+          {isCancelling ? (
+            <ButtonLoader text="Cancelling..." />
+          ) : (
+            "Cancel Order"
+          )}
         </button>
       )}
     </div>

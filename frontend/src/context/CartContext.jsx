@@ -10,18 +10,30 @@ export const CartProvider = ({ children }) => {
 
   const [cart, setCart] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [addingItemId, setAddingItemId] = useState(null);
+  const [updatingItemId, setUpdatingItemId] = useState(null);
+  const [removingItemId, setRemovingItemId] = useState(null);
 
-  async function fetchCart() {
+  async function fetchCart({ silent = false } = {}) {
     if (!user) return;
     try {
-      setLoading(true);
+      if (silent) {
+        setIsRefreshing(true);
+      } else {
+        setLoading(true);
+      }
       const res = await api.get("/cart");
       setCart(res.data);
       // console.log(res.data);
     } catch (error) {
       console.error(error);
     } finally {
-      setLoading(false);
+      if (silent) {
+        setIsRefreshing(false);
+      } else {
+        setLoading(false);
+      }
     }
   }
 
@@ -36,46 +48,45 @@ export const CartProvider = ({ children }) => {
   //Add To Cart
   const addToCart = async (bookId) => {
     try {
-      setLoading(true);
-      const res = await api.post("/cart", { bookId });
-      // console.log(res.data);
-      await fetchCart();
+      setAddingItemId(bookId);
+      await api.post("/cart", { bookId });
+      await fetchCart({ silent: true });
       toast.success("Item Added to Cart");
     } catch (error) {
       console.error(error);
       toast.error("Failed to add item to cart");
     } finally {
-      setLoading(false);
+      setAddingItemId(null);
     }
   };
 
   //Update Cart
   const updateCartItem = async (bookId, quantity) => {
     try {
-      setLoading(true);
+      setUpdatingItemId(bookId);
       await api.put(`/cart/${bookId}`, { quantity });
-      await fetchCart();
+      await fetchCart({ silent: true });
       toast.success("Cart Updated");
     } catch (error) {
       console.error(error);
       toast.error("Failed to Update Cart");
     } finally {
-      setLoading(false);
+      setUpdatingItemId(null);
     }
   };
 
   //Remove From Cart
   const removeCartItem = async (bookId) => {
     try {
-      setLoading(true);
+      setRemovingItemId(bookId);
       await api.delete(`/cart/${bookId}`);
-      await fetchCart();
+      await fetchCart({ silent: true });
       toast.success("Item removed from cart");
     } catch (error) {
       console.error(error);
       toast.error("Failed to remove item from cart");
     } finally {
-      setLoading(false);
+      setRemovingItemId(null);
     }
   };
 
@@ -84,6 +95,10 @@ export const CartProvider = ({ children }) => {
       value={{
         cart,
         loading,
+        isRefreshing,
+        addingItemId,
+        updatingItemId,
+        removingItemId,
         fetchCart,
         addToCart,
         updateCartItem,

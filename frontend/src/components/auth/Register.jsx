@@ -2,12 +2,13 @@ import { useContext, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import "../auth/Auth.css";
 import { useNavigate } from "react-router-dom";
+import ButtonLoader from "../common/ButtonLoader";
 
 export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { register, loading } = useContext(AuthContext);
+  const { register, authSubmitting } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleSignup = async (e) => {
@@ -55,8 +56,12 @@ export default function Register() {
             required
           />
 
-          <button className="auth-button" type="submit" disabled={loading}>
-            {loading ? "Signing up..." : "Sign Up"}
+          <button
+            className="auth-button"
+            type="submit"
+            disabled={authSubmitting}
+          >
+            {authSubmitting ? <ButtonLoader text="Signing up..." /> : "Sign Up"}
           </button>
         </form>
       </div>

@@ -6,14 +6,18 @@ import { WishlistContext } from "../../context/WishlistContext";
 import ReviewSection from "./ReviewSection";
 import { AuthContext } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import SkeletonLoader from "../common/SkeletonLoader";
+import ButtonLoader from "../common/ButtonLoader";
 import "./BookDetailsPage.css";
 
 export default function BookDetailsPage() {
   const { id } = useParams();
   const [book, setBook] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const { cart, addToCart } = useContext(CartContext);
-  const { wishlist, addToWishlist } = useContext(WishlistContext);
+  const { cart, addToCart, addingItemId } = useContext(CartContext);
+  const { wishlist, addToWishlist, addingWishlistId } =
+    useContext(WishlistContext);
   const { user } = useContext(AuthContext);
 
   const navigate = useNavigate();
@@ -21,6 +25,8 @@ export default function BookDetailsPage() {
 
   const isInCart = cart?.some((item) => item.book?._id === id);
   const isInWishlist = wishlist?.some((item) => item.book?._id === id);
+  const isAddingToCart = addingItemId === id;
+  const isAddingToWishlist = addingWishlistId === id;
 
   const handleProtectedAction = (action) => {
     if (!user) {
@@ -34,16 +40,36 @@ export default function BookDetailsPage() {
   useEffect(() => {
     const fetchBook = async () => {
       try {
+        setLoading(true);
         const res = await api.get(`/books/${id}`);
         setBook(res.data);
       } catch (error) {
         console.error(error);
+        toast.error("Failed to load book details");
+      } finally {
+        setLoading(false);
       }
     };
     fetchBook();
   }, [id]);
 
-  if (!book) return null;
+  if (loading) {
+    return (
+      <div className="book-details-page">
+        <SkeletonLoader variant="book-details" />
+      </div>
+    );
+  }
+
+  if (!book) {
+    return (
+      <div className="book-details-page">
+        <p style={{ textAlign: "center", color: "#6b7280", padding: "40px 0" }}>
+          Book not found.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="book-details-page">
@@ -73,8 +99,13 @@ export default function BookDetailsPage() {
               <button
                 className="btn btn-cart"
                 onClick={() => handleProtectedAction(() => addToCart(id))}
+                disabled={isAddingToCart}
               >
-                Add to Cart
+                {isAddingToCart ? (
+                  <ButtonLoader text="Adding..." />
+                ) : (
+                  "Add to Cart"
+                )}
               </button>
             )}
 
@@ -87,9 +118,15 @@ export default function BookDetailsPage() {
                   if (!isInWishlist) addToWishlist(id);
                 })
               }
-              disabled={isInWishlist}
+              disabled={isInWishlist || isAddingToWishlist}
             >
-              {isInWishlist ? "In Wishlist" : "Add to Wishlist"}
+              {isAddingToWishlist ? (
+                <ButtonLoader text="Adding..." />
+              ) : isInWishlist ? (
+                "In Wishlist"
+              ) : (
+                "Add to Wishlist"
+              )}
             </button>
           </div>
         </div>

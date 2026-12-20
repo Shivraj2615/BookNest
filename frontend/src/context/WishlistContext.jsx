@@ -10,13 +10,17 @@ export const WishlistProvider = ({ children }) => {
 
   const [wishlist, setWishlist] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [addingWishlistId, setAddingWishlistId] = useState(null);
+  const [removingWishlistId, setRemovingWishlistId] = useState(null);
 
   // Get wishlist
-  const getWishlist = async () => {
+  const getWishlist = async ({ silent = false } = {}) => {
     if (!user) return;
 
     try {
-      setLoading(true);
+      if (!silent) {
+        setLoading(true);
+      }
       const res = await api.get("/wishlist");
 
       // ✅ ensure wishlist is ALWAYS valid
@@ -29,7 +33,9 @@ export const WishlistProvider = ({ children }) => {
       console.error(error);
       toast.error("Failed to load wishlist");
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   };
 
@@ -44,30 +50,30 @@ export const WishlistProvider = ({ children }) => {
   // Add to wishlist
   const addToWishlist = async (bookId) => {
     try {
-      setLoading(true);
+      setAddingWishlistId(bookId);
       await api.post(`/wishlist/${bookId}`);
       toast.success("Book added to wishlist");
-      getWishlist();
+      await getWishlist({ silent: true });
     } catch (error) {
       console.error(error);
       toast.error("Failed to add book to wishlist");
     } finally {
-      setLoading(false);
+      setAddingWishlistId(null);
     }
   };
 
   // Remove from wishlist
   const removeFromWishlist = async (bookId) => {
     try {
-      setLoading(true);
+      setRemovingWishlistId(bookId);
       await api.delete(`/wishlist/${bookId}`);
       toast.success("Book removed from wishlist");
-      getWishlist();
+      await getWishlist({ silent: true });
     } catch (error) {
       console.error(error);
       toast.error("Failed to remove book from wishlist");
     } finally {
-      setLoading(false);
+      setRemovingWishlistId(null);
     }
   };
 
@@ -76,6 +82,8 @@ export const WishlistProvider = ({ children }) => {
       value={{
         wishlist,
         loading,
+        addingWishlistId,
+        removingWishlistId,
         getWishlist,
         addToWishlist,
         removeFromWishlist,

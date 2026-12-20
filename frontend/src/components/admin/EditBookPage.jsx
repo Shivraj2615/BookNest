@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import api from "../../services/api";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import SkeletonLoader from "../common/SkeletonLoader";
+import ButtonLoader from "../common/ButtonLoader";
 import "./AdminForm.css";
 
 export default function EditBookPage() {
@@ -16,14 +18,16 @@ export default function EditBookPage() {
     image: "",
   };
   const [formData, setFormData] = useState(formObj);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   const navigate = useNavigate();
 
   useEffect(() => {
     const fetchBook = async () => {
       try {
+        setLoading(true);
         const res = await api.get(`/books/${id}`);
-        // console.log(res.data);
         setFormData({
           title: res.data.title,
           author: res.data.author,
@@ -35,6 +39,8 @@ export default function EditBookPage() {
       } catch (error) {
         console.error(error);
         toast.error("Some Error Occurred");
+      } finally {
+        setLoading(false);
       }
     };
     fetchBook();
@@ -49,14 +55,25 @@ export default function EditBookPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await api.put(`/books/${id}`, formData);
+      setSubmitting(true);
+      await api.put(`/books/${id}`, formData);
       toast.success("Book updated successfully");
       navigate("/admin/books");
     } catch (error) {
       console.error(error);
       toast.error("Some Error Occurred");
+    } finally {
+      setSubmitting(false);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="admin-form-container">
+        <SkeletonLoader variant="form" count={6} />
+      </div>
+    );
+  }
 
   return (
     <div className="admin-form-container">
@@ -110,7 +127,9 @@ export default function EditBookPage() {
           onChange={handleChange}
         />
 
-        <button type="submit">Save</button>
+        <button type="submit" disabled={submitting}>
+          {submitting ? <ButtonLoader text="Saving..." /> : "Save"}
+        </button>
       </form>
     </div>
   );

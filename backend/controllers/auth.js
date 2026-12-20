@@ -48,10 +48,78 @@ module.exports.login = async (req, res) => {
     success: true,
     token,
     message: "Login Successful",
-    user: { id: user._id, name: user.name, email: user.email, role: user.role },
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      phone: user.phone,
+      address: user.address,
+      cart: user.cart,
+      wishlist: user.wishlist,
+      createdAt: user.createdAt,
+    },
   });
 };
 
 module.exports.logout = async (req, res) => {
   res.status(200).json({ success: true, message: "Logout successful" });
+};
+
+module.exports.getMe = async (req, res) => {
+  const user = await User.findById(req.user.id).select("-password");
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+  res.status(200).json({ user });
+};
+
+module.exports.updateMe = async (req, res) => {
+  const { name, phone, address } = req.body;
+
+  const trimmedName = typeof name === "string" ? name.trim() : "";
+  if (!trimmedName) {
+    return res.status(400).json({ message: "Name is required" });
+  }
+  if (trimmedName.length < 2 || trimmedName.length > 80) {
+    return res
+      .status(400)
+      .json({ message: "Name must be between 2 and 80 characters" });
+  }
+
+  const updates = { name: trimmedName };
+
+  if (phone !== undefined) {
+    const trimmedPhone = typeof phone === "string" ? phone.trim() : "";
+    if (trimmedPhone && !/^[+]?[\d\s()-]{7,20}$/.test(trimmedPhone)) {
+      return res.status(400).json({ message: "Invalid phone number format" });
+    }
+    updates.phone = trimmedPhone;
+  }
+
+  if (address !== undefined) {
+    const trimmedAddress = typeof address === "string" ? address.trim() : "";
+    if (trimmedAddress.length > 250) {
+      return res
+        .status(400)
+        .json({ message: "Address cannot exceed 250 characters" });
+    }
+    updates.address = trimmedAddress;
+  }
+
+  const updatedUser = await User.findByIdAndUpdate(
+    req.user.id,
+    { $set: updates },
+    { new: true, runValidators: true }
+  ).select("-password");
+
+  if (!updatedUser) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Profile updated successfully",
+    user: updatedUser,
+  });
 };

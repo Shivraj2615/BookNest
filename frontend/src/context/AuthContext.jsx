@@ -7,6 +7,8 @@ export const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [updatingProfile, setUpdatingProfile] = useState(false);
 
   // ================= CHECK AUTH ON LOAD =================
   const checkAuth = async () => {
@@ -41,7 +43,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     try {
-      setLoading(true);
+      setAuthSubmitting(true);
       await api.post("/register", { name, email, password });
       toast.success("Signup successful. Please login.");
       return true;
@@ -50,7 +52,7 @@ export const AuthProvider = ({ children }) => {
       toast.error(message);
       return false;
     } finally {
-      setLoading(false);
+      setAuthSubmitting(false);
     }
   };
 
@@ -62,7 +64,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     try {
-      setLoading(true);
+      setAuthSubmitting(true);
       const res = await api.post("/login", { email, password });
 
       // ✅ STORE TOKEN IN LOCALSTORAGE
@@ -76,7 +78,28 @@ export const AuthProvider = ({ children }) => {
       toast.error(message);
       return false;
     } finally {
-      setLoading(false);
+      setAuthSubmitting(false);
+    }
+  };
+
+  // ================= UPDATE PROFILE =================
+  const updateProfile = async ({ name, phone, address }) => {
+    try {
+      setUpdatingProfile(true);
+      const res = await api.put("/auth/me", { name, phone, address });
+      setUser(res.data.user);
+      toast.success(res.data.message || "Profile updated successfully");
+      return { success: true };
+    } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        (typeof error.response?.data === "string"
+          ? error.response.data
+          : "Failed to update profile");
+      toast.error(message);
+      return { success: false, message };
+    } finally {
+      setUpdatingProfile(false);
     }
   };
 
@@ -88,7 +111,18 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, register, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        authSubmitting,
+        updatingProfile,
+        register,
+        login,
+        logout,
+        updateProfile,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

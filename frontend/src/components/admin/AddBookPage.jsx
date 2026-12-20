@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { toast } from "react-toastify";
+import ButtonLoader from "../common/ButtonLoader";
 import "./AdminForm.css";
 
 export default function AddBookPage() {
@@ -15,6 +16,7 @@ export default function AddBookPage() {
     image: "",
   };
   const [formData, setFormData] = useState(formObj);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -27,14 +29,16 @@ export default function AddBookPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await api.post("/books", formData);
+      setSubmitting(true);
+      await api.post("/books", formData);
       toast.success("Book Added Successfully");
-      // console.log(res.data);
       setFormData(formObj);
       navigate("/admin/books");
     } catch (error) {
       console.error(error);
       toast.error("Some Error Occurred");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -91,7 +95,9 @@ export default function AddBookPage() {
           onChange={handleChange}
         />
 
-        <button type="submit">Add</button>
+        <button type="submit" disabled={submitting}>
+          {submitting ? <ButtonLoader text="Adding book..." /> : "Add"}
+        </button>
       </form>
     </div>
   );

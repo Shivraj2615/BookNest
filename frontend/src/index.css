@@ -38,6 +38,11 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
 /* Images */
 img {
   max-width: 100%;

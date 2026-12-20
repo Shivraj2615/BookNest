@@ -1,13 +1,13 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { useContext } from "react";
+import PageLoader from "../components/common/PageLoader";
 
 export default function AdminProtectedRoute() {
   const { user, loading } = useContext(AuthContext);
-  // console.log(user);
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <PageLoader text="Checking access..." />;
   }
 
   if (user && user.role === "admin") {
