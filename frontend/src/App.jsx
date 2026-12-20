@@ -41,6 +41,8 @@ import AdminOrdersPage from "./components/order/AdminOrdersPage";
 //Profile
 import ProfilePage from "./components/profile/ProfilePage";
 
+import { Analytics } from '@vercel/analytics/react';
+
 function App() {
   return (
     <div className="app-container">
@@ -95,6 +97,8 @@ function App() {
       </main>
 
       <Footer />
+
+      <Analytics />
     </div>
   );
 }
